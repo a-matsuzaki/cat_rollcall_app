@@ -44,16 +44,18 @@ class Cat {
 
 enum CatStatus { active, transferred, rainbow }
 
-// features/history/model/roll_call.dart
+// features/history/model/roll_call_history.dart
 @collection
-class RollCall {
+class RollCallHistory {
   Id id = Isar.autoIncrement;
-  late DateTime startedAt;
-  DateTime? completedAt;   // null = 点呼中
-  late bool isCompleted;
-  late List<int> confirmedCatIds; // タップ済み猫のIDリスト
+  late DateTime completedAt; // 完了日時のみ保存
 }
 ```
+
+### 点呼中の状態管理
+
+点呼中のチェック済み猫IDリストは DB に保存せず、Riverpod の状態として管理する。
+アプリ再起動時は点呼をリセット（未完了状態は復元しない）。
 
 ---
 
@@ -64,17 +66,17 @@ class RollCall {
 | コレクション | 用途 | 保持期間 |
 |-------------|------|---------|
 | Cat | 猫のプロフィール | 永続 |
-| RollCall | 点呼セッション | 完了から7日（未完了は残す） |
+| RollCallHistory | 点呼完了日時の記録 | 完了から7日 |
 
 ### 点呼の状態遷移
 
 | タイミング | 処理 |
 |------------|------|
-| 点呼開始 | RollCall を作成（isCompleted: false） |
-| 猫をタップ | confirmedCatIds に追加して即 DB 保存 |
-| アプリ再起動 | 未完了の RollCall があれば途中から再開 |
-| 全員完了 | isCompleted: true、completedAt を記録 |
-| 起動時クリーンアップ | completedAt が7日以前のレコードを削除（未完了は残す） |
+| 点呼開始 | Riverpod の checkedCatIds を空で初期化 |
+| 猫をタップ | checkedCatIds に追加（アプリ内状態のみ） |
+| アプリ再起動 | 点呼状態をリセット（チェックは失われる） |
+| 全員完了 | RollCallHistory を DB に保存（completedAt のみ） |
+| 起動時クリーンアップ | completedAt が7日以前のレコードを削除 |
 
 ---
 
@@ -109,7 +111,7 @@ lib/
 │   │   ├── provider/
 │   │   └── view/
 │   └── history/           # 履歴
-│       ├── model/         # RollCall（Isar スキーマ）
+│       ├── model/         # RollCallHistory（Isar スキーマ）
 │       ├── provider/
 │       └── view/
 └── shared/
@@ -131,4 +133,4 @@ lib/
 | intl | 日付フォーマット |
 | build_runner | コード生成（Riverpod + Isar） |
 
-並び替えは Flutter 標準の `ReorderableListView` を使用。追加パッケージ不要。
+並び替えは MVP ではリスト形式（上下ボタン等）で実装し、`ReorderableListView` は必要に応じて後から追加する。
