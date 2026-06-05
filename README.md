@@ -1,73 +1,56 @@
 # 猫の点呼
 
-多頭飼育の猫の点呼を、簡単・素早く行うための Flutter アプリです。
+多頭飼育の猫の安否確認を、毎日かんたんに行うための Flutter アプリです。
 
-## 概要
+## アプリ概要
 
-複数の猫を飼っている方が毎日の安否確認（点呼）をスムーズに行えるよう設計されています。点呼結果を LINE で家族と共有したり、過去の履歴を振り返ることもできます。
+猫をタップするだけで点呼でき、全員確認したら LINE で家族に共有できます。
+譲渡・卒業や虹の橋を渡った猫も記録として残せます。
 
-## 機能
+## 機能一覧
 
-| 機能 | 説明 |
+| 機能 | 内容 |
 |------|------|
-| 猫登録 | 名前・写真などの猫のプロフィールを登録・管理する |
-| 点呼 | 登録済みの猫を一覧表示し、確認済みをチェックしていく |
-| 履歴 | 過去の点呼記録を日時付きで確認できる |
-| LINE 共有 | 点呼結果をテキスト形式で LINE に共有する |
-| 点呼対象外管理 | 譲渡・卒業や虹の橋を渡った猫を点呼対象から外して記録に残す |
+| 点呼 | アクティブな猫を3列グリッドで表示。タップで消え、全員で完了 |
+| 猫管理 | 名前・写真の登録・編集・並び替え |
+| 点呼対象外管理 | 譲渡・卒業 / 虹の橋に分類して記録 |
+| 履歴 | 完了日時を7日間保持 |
+| LINE共有 | 点呼完了をテキストで共有 |
 
 ## 技術スタック
 
-- **フレームワーク**: Flutter
-- **言語**: Dart
-- **対応プラットフォーム**: iOS / Android
+| 用途 | 採用技術 |
+|------|---------|
+| フレームワーク | Flutter |
+| 状態管理 | flutter_riverpod 2.x + riverpod_generator |
+| ローカルDB | Isar |
+| ルーティング | go_router |
 
-## 開発環境のセットアップ
+## 開発環境
 
-### 前提条件
+| 項目 | バージョン |
+|------|-----------|
+| Flutter SDK | ^3.12.1 |
+| Dart SDK | Flutter 同梱 |
 
-- Flutter SDK `^3.12.1`
-- Dart SDK（Flutter に同梱）
-- iOS: Xcode（Mac のみ）
-- Android: Android Studio / JDK
-
-### インストール
+## 起動方法
 
 ```bash
-# リポジトリをクローン
-git clone <repository-url>
-cd cat_rollcall_app
-
 # 依存パッケージをインストール
 flutter pub get
-```
 
-### 実行
+# コード生成（Isar スキーマ + Riverpod プロバイダー）
+dart run build_runner build --delete-conflicting-outputs
 
-```bash
-# デバッグビルドで起動
+# アプリ起動
 flutter run
-
-# iOS シミュレーターで起動
-flutter run -d ios
-
-# Android エミュレーターで起動
-flutter run -d android
 ```
 
-## ビルド
+## ドキュメント
 
-```bash
-# iOS（リリース）
-flutter build ios --release
-
-# Android APK（リリース）
-flutter build apk --release
-
-# Android App Bundle（リリース）
-flutter build appbundle --release
-```
-
-## ライセンス
-
-Private — 個人利用目的のプロジェクトです。
+| ファイル | 内容 |
+|----------|------|
+| [docs/requirements.md](docs/requirements.md) | 要件定義 |
+| [docs/design.md](docs/design.md) | 設計書（画面構成・データモデル・DB設計） |
+| [docs/development_rules.md](docs/development_rules.md) | 開発ルール |
+| [docs/release_checklist.md](docs/release_checklist.md) | リリースチェックリスト |
