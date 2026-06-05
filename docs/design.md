@@ -39,7 +39,6 @@ class Cat {
   late int sortOrder;
   @Enumerated(EnumType.name)
   late CatStatus status;
-  late DateTime createdAt;
 }
 
 enum CatStatus { active, transferred, rainbow }

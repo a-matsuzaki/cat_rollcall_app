@@ -78,13 +78,23 @@ class CatNotifier extends _$CatNotifier {
 
 - スキーマは各 feature の `model/` フォルダに定義する
 - DB インスタンスは Riverpod プロバイダーで管理し、DI する
-- コレクション操作は Repository クラスにまとめる
+- Notifier から Isar を直接操作する（Repository は原則作らない）
+- 処理が複雑化した場合のみ Repository の導入を検討する
 
 ```dart
 @riverpod
-CatRepository catRepository(Ref ref) {
-  final isar = ref.read(isarProvider);
-  return CatRepository(isar);
+class CatNotifier extends _$CatNotifier {
+  @override
+  Future<List<Cat>> build() async {
+    final isar = ref.read(isarProvider);
+    return isar.cats.where().statusEqualTo(CatStatus.active).findAll();
+  }
+
+  Future<void> add(Cat cat) async {
+    final isar = ref.read(isarProvider);
+    await isar.writeTxn(() => isar.cats.put(cat));
+    ref.invalidateSelf();
+  }
 }
 ```
 
